@@ -173,6 +173,10 @@ FLOOR = 0
 # Measured in-game: the top-screen description frame (menus, options, Art of War,
 # tutorial) shows ~222px and the engine re-wraps anything wider mid-word.
 BOX_PX = {'msgsec01': 216, 'msgsec02': 216, 'msgsec03': 216, 'msgsec29': 216}
+# Tutorial speech (msgsec29 from @11) is in the portrait dialogue window, not the description
+# frame: 16 full-width characters. A 204px line was seen broken mid-word after 192px.
+DIALOGUE_PX = 192
+DIALOGUE_FROM = {'msgsec29': 11}
 CAP = None
 
 def wrap_variant(jp_v, en_v):
@@ -245,7 +249,6 @@ def apply(name, batch):
     rows = json.load(open(path, encoding='utf-8'))
     global FLOOR, CAP
     FLOOR = file_floor(rows)
-    CAP = BOX_PX.get(name)
 
     blocks = parse_batch(batch)
     bad = 0
@@ -260,6 +263,7 @@ def apply(name, batch):
             # jp has no terminator (Koei data bug, msgsec60 @140) and runs on into the next
             # entry; English may add the missing one
             jp += END
+        CAP = DIALOGUE_PX if i >= DIALOGUE_FROM.get(name, 10 ** 6) else BOX_PX.get(name)
         text, warns = prepare(jp, en)
         errs = check(jp, text)
         for v, (a, b) in enumerate(zip(expanded_bytes(jp), expanded_bytes(text))):
